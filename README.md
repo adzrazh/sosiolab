@@ -26,6 +26,19 @@ npm start
 
 Buka [http://127.0.0.1:4310](http://127.0.0.1:4310). `db:seed` opsional, membuat brand demo pada database pengembangan. Jangan menjalankannya ke database produksi. `npm run dev` memantau perubahan backend; perubahan frontend tetap memerlukan build dan restart web.
 
+## Alur kerja Git
+
+Pada mesin owner, gunakan folder kerja **`D:\sosiolab`** untuk pengembangan sekaligus commit/push ke repository ini. Tidak perlu menyalin perubahan aplikasi ke folder lain. Di mesin lain, gunakan folder hasil clone masing-masing.
+
+```sh
+git status
+git add <file-yang-diubah>
+git commit -m "Jelaskan perubahan"
+git push
+```
+
+Perubahan lokal masuk GitHub setelah di-commit dan di-push. `.gitignore` mempertahankan env, data/runtime, artifact dan arsip sesi lama sebagai file lokal; source baru serta workstream baru tetap terlihat oleh Git.
+
 ## Struktur
 
 | Lokasi | Tanggung jawab |

@@ -9,3 +9,7 @@ Sebelum perubahan berarti, inventaris Git dan bagian source terkait, lalu tulis 
 Untuk perubahan kode, jalankan typecheck, lint, tes domain/HTTP/UI yang relevan dan build. Untuk dokumen, cek tautan/konsistensi. Perintah tersedia di `package.json`; dokumentasikan tes tambahan Python/Node yang dijalankan langsung. Jangan menyatakan semua tes lulus bila hanya menjalankan pemeriksaan statis.
 
 Selesai berarti perilaku teruji, error/loading/empty state jelas, data owner terjaga, dokumen aktif cocok, dan batas verifikasi dilaporkan. Serah terima mencakup perubahan, hasil tes, kondisi lokal/produksi, migrasi/kompatibilitas, rollback, dan pekerjaan tersisa. Jangan menambahkan seluruh log sesi ke README atau AGENTS.
+
+## Checkout dan GitHub
+
+Folder kerja owner `D:\sosiolab` terhubung langsung ke `origin` (`adzrazh/sosiolab`), branch `main`. Kembangkan, commit dan push dari checkout yang sama; jangan membuat salinan aplikasi khusus untuk sinkronisasi GitHub. Arsip lokal diabaikan melalui `.gitignore`; workstream baru tetap dicatat di `docs/workstreams/`. Riwayat Git lama dicadangkan secara privat di `.local` dan tidak menjadi branch yang ikut ter-push.

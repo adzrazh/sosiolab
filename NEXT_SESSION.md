@@ -1,5 +1,9 @@
 # Status source dan kelanjutan
 
+## Checkout aktif — 5 Desember 2026
+
+Pengembangan owner dan push GitHub memakai satu folder: `D:\sosiolab`, branch `main`, upstream `origin/main` pada `adzrazh/sosiolab`. Source aplikasi terbaru dipertahankan; metadata Git lama dan dokumen sebelumnya dicadangkan di `.local`. Arsip lama tetap lokal melalui `.gitignore`. Baca [workstream penyatuan checkout](docs/workstreams/unify-github-checkout-2026-12-05.md). Tidak ada deployment atau mutasi database dalam pekerjaan repository ini.
+
 ## Baseline repository — 5 Desember 2026
 
 Repository bersih ini diambil dari source terbaru di checkout owner, termasuk perubahan yang belum di-commit. Git dimulai dari baseline baru; riwayat operasi, handoff privat, helper `.cmd` sesi, data lokal dan credential tidak dibawa.
