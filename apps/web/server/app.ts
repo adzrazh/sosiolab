@@ -1,4 +1,6 @@
 import {ThreadsMediaService} from '../../../packages/domain/threads-media.js';
+import {InvitationService} from '../../../packages/domain/invitations.js';
+import {registerInvitationRoutes} from './invitation-routes.js';
 import {ThreadsMediaFetchService} from '../../../packages/domain/threads-media-fetch.js';
 import {registerThreadsMediaFetch} from './threads-media-routes.js';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -75,6 +77,7 @@ export async function buildServer(options: ServerOptions) {
   const dashboard = new DashboardService(options.pool);
   const publishingCalendar = new PublishingCalendarService(options.pool,{automaticScheduling:options.automaticScheduling});
   await app.register(cookie);
+  const invitations=new InvitationService(options.pool,options.providerVault);
 
   app.addHook('onRequest', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
@@ -85,7 +88,7 @@ export async function buildServer(options: ServerOptions) {
     reply.header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
     const pathname = request.url.split('?')[0] ?? '';
     if(options.trustLoopbackProxy&&request.headers.host!==new URL(origin).host)return problem(reply,421,'host_invalid','Alamat layanan tidak sesuai.');
-    if (pathname.startsWith('/provider-media/') || pathname.startsWith('/oauth/') || pathname.startsWith('/api/') || pathname === '/app' || pathname.startsWith('/app/') || pathname === '/login') {
+    if (pathname.startsWith('/provider-media/') || pathname.startsWith('/oauth/') || pathname.startsWith('/api/') || pathname === '/app' || pathname.startsWith('/app/') || pathname === '/login' || pathname === '/invite') {
       reply.header('Cache-Control', 'no-store');
       reply.header('X-Robots-Tag', 'noindex, nofollow');
     }
@@ -102,7 +105,7 @@ export async function buildServer(options: ServerOptions) {
   // sendFile sets its own cache headers after onRequest; enforce privacy at send time.
   app.addHook('onSend', async (request, reply, payload) => {
     const pathname = request.url.split('?')[0] ?? '';
-    if (pathname.startsWith('/provider-media/') || pathname.startsWith('/oauth/') || pathname.startsWith('/api/') || pathname === '/app' || pathname.startsWith('/app/') || pathname === '/login') {
+    if (pathname.startsWith('/provider-media/') || pathname.startsWith('/oauth/') || pathname.startsWith('/api/') || pathname === '/app' || pathname.startsWith('/app/') || pathname === '/login' || pathname === '/invite') {
       reply.header('Cache-Control', 'no-store');
       reply.header('X-Robots-Tag', 'noindex, nofollow');
     }
@@ -160,6 +163,8 @@ export async function buildServer(options: ServerOptions) {
   await registerInstagramPublishing(app,{pool:options.pool,vault:options.providerVault,oauth:options.instagramOAuth,enabled:Boolean(options.instagramPublishingEnabled),automaticScheduling:options.automaticScheduling,origin,storageRoot:options.storageRoot??resolve('.local/media'),client:options.instagramPublishingClient,authenticate:authenticated,principal});
   await registerThreadsPublishing(app,{pool:options.pool,vault:options.providerVault,oauth:options.threadsOAuth,enabled:Boolean(options.threadsPublishingEnabled),automaticScheduling:options.automaticScheduling,storageRoot:options.storageRoot??resolve('.local/media'),authenticate:authenticated,principal});
 
+  registerInvitationRoutes(app,{auth,service:invitations,origin,authenticate:authenticated});
+
   app.get('/api/v1/auth/csrf', async (request, reply) => {
     const session = await auth.session(request);
     return { csrfToken: await auth.csrf(request, reply, session) };
@@ -201,6 +206,7 @@ export async function buildServer(options: ServerOptions) {
       user: { id: session.userId, email: session.email },
       workspace: { id: session.workspaceId, name: session.workspaceName, timezone: session.timezone },
       csrfToken: await auth.csrf(request, reply, session), publishingPaused: true,
+      canInvite:await invitations.isAdministrator(principal(session)),
     };
   });
 
@@ -244,7 +250,7 @@ export async function buildServer(options: ServerOptions) {
 
   if (options.staticRoot) {
     await app.register(staticPlugin, { root: options.staticRoot, wildcard: false, index: false });
-    const publicRoutes = ['/', '/login', '/features', '/help', '/privacy', '/terms', '/data-deletion', '/contact'];
+    const publicRoutes = ['/', '/login', '/invite', '/features', '/help', '/privacy', '/terms', '/data-deletion', '/contact'];
     const privateRoutes = ['/app', '/app/overview', '/app/brands', '/app/brands/manage', '/app/accounts', '/app/accounts/instagram', '/app/accounts/facebook', '/app/instagram', '/app/threads', '/app/threads/guide', '/app/calendar', '/app/calendar/list', '/app/content', '/app/media', '/app/publications', '/app/automation', '/app/operations', '/app/settings'];
     for (const path of [...publicRoutes, ...privateRoutes]) {
       app.get(path, async (_request, reply) => reply.type('text/html').sendFile('index.html'));

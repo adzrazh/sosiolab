@@ -48,4 +48,6 @@ Lihat [CONTRIBUTING](../CONTRIBUTING.md). Tes DB memerlukan `TEST_DATABASE_URL` 
 
 Migrasi disimpan sebagai byte sumber asli tanpa konversi line ending Git karena runner menghitung checksum byte. Jangan memformat ulang migrasi terpasang. Sebelum memakai database existing, cocokkan checksum source dengan database tersebut; panduan bootstrap di atas ditujukan untuk database pengembangan baru.
 
+Untuk menguji undangan, gunakan migrasi023, provider vault lokal yang dibuat sekali dengan `npm run provider:key:setup:local`, dan bootstrap owner awal. Buka Pengaturan ruang kerja untuk membuat tautan. Tes undangan memakai database test dan browser terpisah, tanpa akun/credential sosial nyata. Lihat [panduan undangan](INVITATIONS.md).
+
 Hentikan web/worker dari terminal masing-masing. Untuk cluster Windows milik bootstrap, gunakan `pg_ctl -D <root-repo>/.local/postgres -m fast -w stop` dengan binary PostgreSQL yang sama. Jangan menghentikan layanan database aplikasi lain.

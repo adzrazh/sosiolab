@@ -145,7 +145,7 @@ test('JPEG HTTP preview is private and creation requires session, CSRF, Origin a
  }finally{await app.close();await f.close();}
 });
 
-test('backup/restore55 includes canonical and immutable JPEG bytes, while only scratch auth is revoked',async()=>{
+test('backup/restore57 includes canonical and immutable JPEG bytes, while only scratch auth is revoked',async()=>{
  const f=await fixture();let scratch:ReturnType<typeof createPool>|undefined;
  try{
   const image=await f.images.prepare(f.principal,f.asset.id,f.input,randomUUID()),row=(await f.pool.query('SELECT storage_key FROM instagram_images WHERE id=$1',[image.id])).rows[0];
@@ -153,7 +153,7 @@ test('backup/restore55 includes canonical and immutable JPEG bytes, while only s
   const backups=resolve(f.directory,'backup');await createLocalBackup(f.pool,f.connection,process.env.PG_BIN,backups,f.directory);
   const target=new URL(f.connection);target.pathname='/sosiolab_restore_check';if(target.hostname!=='127.0.0.1'||target.port!=='55439'||!/^test_scheduler_[a-f0-9]{32}$/.test(f.schema))throw new Error('Invalid restore target');
   scratch=createPool(target.toString());await scratch.query('DROP SCHEMA public CASCADE');await scratch.query('CREATE SCHEMA public');
-  const restored=resolve(f.directory,'restored'),report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,backups,restored);assert.deepEqual(report,{tables:55,assets:2});
+  const restored=resolve(f.directory,'restored'),report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,backups,restored);assert.deepEqual(report,{tables:57,assets:2});
   assert.deepEqual(await readFile(resolve(restored,row.storage_key)),(await f.images.read(f.principal,image.id)).bytes);assert.equal((await scratch.query('SELECT 1 FROM instagram_images')).rowCount,1);assert.equal((await f.pool.query('SELECT 1 FROM instagram_images')).rowCount,1);
   assert.equal((await scratch.query('SELECT 1 FROM workspaces WHERE NOT publishing_paused')).rowCount,0);
   const restoredDraft=(await scratch.query('SELECT payload FROM content_revisions WHERE id=$1',[draft.revision.id])).rows[0].payload;assert.equal(restoredDraft.editorial_mode,'direct');assert.deepEqual(restoredDraft.draft_plan,draft.revision.draft_plan);

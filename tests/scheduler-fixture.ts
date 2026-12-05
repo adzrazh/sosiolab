@@ -25,6 +25,7 @@ export async function schedulerFixture(schemaVersion:19|20=20) {
   await pool.query('INSERT INTO users(id,email,password_hash) VALUES($1,$2,$3)', [owner, `${owner}@example.invalid`, 'fixture-not-for-auth']);
   await pool.query('INSERT INTO workspaces(id,name) VALUES($1,$2)', [workspace, 'Scheduler fixture']);
   await pool.query('INSERT INTO memberships(user_id,workspace_id) VALUES($1,$2)', [owner, workspace]);
+  if(schemaVersion===20)await pool.query('INSERT INTO installation_administrators(user_id,workspace_id) VALUES($1,$2)',[owner,workspace]);
   await pool.query('INSERT INTO brands(id,workspace_id,name,slug) VALUES($1,$2,$3,$4),($5,$2,$6,$7)', [brand, workspace, 'Scheduler A', 'a', otherBrand, 'Scheduler B', 'b']);
   const principal: Principal = { type: 'owner', userId: owner, workspaceId: workspace };
   const editorial = new EditorialService(pool);

@@ -1,0 +1,17 @@
+.invitation-manager { margin-top: 24px; }
+.invitation-create { max-width: 680px; margin-top: 20px; }
+.invitation-create > div { display: flex; gap: 12px; align-items: center; }
+.invitation-create input { flex: 1; min-width: 0; }
+.invitation-link { max-width: 680px; margin: 24px 0; }
+.invitation-link textarea { width: 100%; overflow-wrap: anywhere; }
+.invitation-list { padding: 0; list-style: none; }
+.invitation-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.invitation-list strong { overflow-wrap: anywhere; }
+.invitation-list small { display: block; margin-top: 6px; }
+.invitation-page { max-width: 720px; margin: 48px auto; padding: 0 20px; }
+.invitation-accept { padding: clamp(24px, 5vw, 48px); }
+.invitation-accept h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; }
+.invitation-accept form { margin: 28px 0 20px; }
+.invitation-mfa { margin: 24px 0; }
+.invitation-mfa code { display: block; padding: 16px; overflow-wrap: anywhere; user-select: all; border: 1px solid var(--border); border-radius: 10px; }
+@media (max-width: 600px) { .invitation-create > div, .invitation-list li { flex-direction: column; align-items: stretch; } }

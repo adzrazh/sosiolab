@@ -89,7 +89,7 @@ test('backup and scratch restore retain scheduled-send proof and keep restored a
   const source=new URL(process.env.TEST_DATABASE_URL!);source.searchParams.set('options',`-c search_path=${f.schema}`);
   const dir=resolve(f.directory,'backup');await createLocalBackup(f.pool,source.toString(),process.env.PG_BIN,dir,f.directory);
   source.pathname='/sosiolab_restore_check';scratch=createPool(source.toString());await scratch.query('DROP SCHEMA public CASCADE');await scratch.query('CREATE SCHEMA public');
-  assert.deepEqual(await verifyLocalRestore(source.toString(),process.env.PG_BIN,dir,resolve(f.directory,'restored')),{tables:55,assets:2});
+  assert.deepEqual(await verifyLocalRestore(source.toString(),process.env.PG_BIN,dir,resolve(f.directory,'restored')),{tables:57,assets:2});
   assert.equal((await scratch.query('SELECT permit_id FROM instagram_send_authorizations')).rows[0].permit_id,null);
   assert.equal((await scratch.query('SELECT owner_scheduled_ready($1,$2,$3,$4) AS ready',[f.workspace,f.brand,f.connection.account_id,future.approval.id])).rows[0].ready,false);
   assert.equal((await scratch.query('SELECT emergency_stop FROM live_workspace_controls WHERE workspace_id=$1',[f.workspace])).rows[0].emergency_stop,true);

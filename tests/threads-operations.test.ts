@@ -155,7 +155,7 @@ test('permit replay cannot revive revoked access; status and new routes enforce 
   assert.equal((await req({method:'POST',url:'/api/v1/threads-publishing/notifications/test',headers:headers(),payload:{chat_id:'forged'}})).statusCode,422);
  }finally{await app.close();await f.close();}
 });
-test('restore verifies all 55 tables and preserves published history while revoking routine permits and credentials only in scratch',async()=>{
+test('restore verifies all 57 tables and preserves published history while revoking routine permits and credentials only in scratch',async()=>{
  const f=await fixture(),directory=resolve('.local/test-operations-backup-'+randomUUID());let target:ReturnType<typeof createPool>|undefined;
  try{
   await f.ready();await f.ops.permit(f.principal,f.connection.account_id!,f.input,randomUUID());const item=await f.delivery();
@@ -167,7 +167,7 @@ test('restore verifies all 55 tables and preserves published history while revok
   assert.equal(restore.hostname,'127.0.0.1');assert.equal(restore.port,'55439');assert.equal(restore.pathname,'/sosiolab_restore_check');
   // The test DB public schema predates the app schema; clear only the disposable local scratch namespace.
   target=createPool(restore.toString());await target.query('DROP SCHEMA public CASCADE');await target.query('CREATE SCHEMA public');
-  const checked=await verifyLocalRestore(restore.toString(),process.env.PG_BIN,directory,resolve(directory,'restored-media'));assert.equal(checked.tables,55);
+  const checked=await verifyLocalRestore(restore.toString(),process.env.PG_BIN,directory,resolve(directory,'restored-media'));assert.equal(checked.tables,57);
   assert.equal((await target.query('SELECT status,remote_id FROM deliveries WHERE id=$1',[item.delivery.id])).rows[0].remote_id,'900000001');
   assert.equal((await target.query('SELECT 1 FROM publish_attempts')).rowCount,1);
   assert.equal((await target.query('SELECT 1 FROM threads_operating_permits WHERE revoked_at IS NULL')).rowCount,0);

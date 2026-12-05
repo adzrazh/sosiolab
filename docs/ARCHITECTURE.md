@@ -2,6 +2,8 @@
 
 React/Vite berkomunikasi dengan Fastify melalui API privat. Route mengautentikasi principal, memvalidasi request dan memakai service di `packages/domain`. PostgreSQL menyimpan tenant scope, konten/revisi/media, snapshot approval, jadwal, attempt/receipt dan audit. Worker memakai service yang sama untuk klaim dan pemrosesan job; SDK MCP mengakses service melalui grant terdelegasi.
 
+`InvitationService` mengelola undangan terikat email serta penerimaan atomik dengan password/MFA. Administrator instalasi ditandai secara terpisah dari role owner workspace. Pengguna baru hanya memiliki workspace sendiri, tanpa hak mengundang. Migrasi023 menambah dua tabel undangan/admin dan memastikan satu owner per workspace; tidak membuat credential atau contoh konten sosial.
+
 ## Batas penting
 
 - Workspace, brand dan akun harus terikat konsisten pada setiap operasi. Brand aktif di UI tidak mengganti binding akun job yang sudah disimpan.
@@ -14,6 +16,6 @@ React/Vite berkomunikasi dengan Fastify melalui API privat. Route mengautentikas
 
 Web: `apps/web/server/index.ts`, konfigurasi `runtime-config.ts`, route `app.ts` dan modul route provider. Worker: `apps/worker/*-index.ts` serta `index.ts` untuk simulasi. MCP: `apps/mcp/index.ts` memakai stdio; stdout milik protokol SDK, sehingga jangan memulainya lewat command yang menambahkan banner ke stdout.
 
-Database: `packages/database/index.ts` dan `migrations/`. Runner `scripts/db.ts` memeriksa urutan/checksum migrasi. Source mencakup migrasi 001–022; kondisi DB aktual harus diperiksa sendiri.
+Database: `packages/database/index.ts` dan `migrations/`. Runner `scripts/db.ts` memeriksa urutan/checksum migrasi. Source mencakup migrasi 001–023; kondisi DB aktual harus diperiksa sendiri.
 
 Konfigurasi awal tidak mengaktifkan OAuth/publisher. `apps/web/server/runtime-config.ts` dan startup guard adalah rujukan nama flag serta batas production yang sebenarnya. Source release di `deploy/` harus ditinjau terhadap baseline target sebelum eksekusi.

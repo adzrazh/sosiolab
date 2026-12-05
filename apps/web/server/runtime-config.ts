@@ -86,7 +86,14 @@ export async function runtimeServices(config:RuntimeConfig):Promise<{vault?:Toke
 export async function productionAuthGate(pool:Pool,vault:TokenVault|undefined,allowLivePublishing=false):Promise<void>{
  if(!vault)throw fail();
  const owners=await pool.query("SELECT u.id,m.workspace_id,f.secret_ciphertext FROM users u JOIN memberships m ON m.user_id=u.id AND m.role='owner' LEFT JOIN owner_mfa f ON f.user_id=u.id AND f.workspace_id=m.workspace_id WHERE u.disabled_at IS NULL");
- if(owners.rowCount!==1||!owners.rows[0].secret_ciphertext)throw fail();
- const owner=owners.rows[0];if(!/^[A-Z2-7]{32}$/.test(vault.open({workspaceId:owner.workspace_id,userId:owner.id,purpose:'owner_totp'},owner.secret_ciphertext)))throw fail();
+ if(!owners.rowCount)throw fail();
+ for(const owner of owners.rows){
+  if(!owner.secret_ciphertext||!/^[A-Z2-7]{32}$/.test(vault.open({workspaceId:owner.workspace_id,userId:owner.id,purpose:'owner_totp'},owner.secret_ciphertext)))throw fail();
+ }
+ const hasInvitations=Boolean((await pool.query("SELECT to_regclass('installation_administrators') AS name")).rows[0].name);
+ if(hasInvitations){
+  const admin=await pool.query('SELECT user_id,workspace_id FROM installation_administrators');
+  if(admin.rowCount!==1||!owners.rows.some(o=>o.id===admin.rows[0].user_id&&o.workspace_id===admin.rows[0].workspace_id))throw fail();
+ }else if(owners.rowCount!==1)throw fail();
  if(!allowLivePublishing&&(await pool.query('SELECT 1 FROM workspaces WHERE NOT publishing_paused UNION ALL SELECT 1 FROM brands WHERE NOT publishing_paused UNION ALL SELECT 1 FROM social_accounts WHERE NOT publishing_paused')).rowCount)throw fail();
 }

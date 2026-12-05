@@ -39,7 +39,7 @@ step=snapshot_restore
 step=summary
 base="$(python3 - "$private/summary.json" <<'PY'
 import json,re,sys
-r=json.load(open(sys.argv[1]));assert (r['restore_tables'],r['schema']) in [(39,'011_threads_operations.sql'),(41,'012_instagram_connections.sql'),(42,'013_instagram_images.sql'),(43,'014_instagram_media_fetch.sql'),(46,'015_instagram_worker.sql'),(49,'016_instagram_routine.sql'),(52,'017_facebook_connections.sql'),(53,'018_instagram_formats.sql'),(55,'019_threads_media.sql'),(55,'020_owner_scheduled_publishing.sql'),(55,'021_facebook_reels.sql'),(55,'022_resumable_video_upload.sql')] and r['main_mfa_after_restore']=='valid'
+r=json.load(open(sys.argv[1]));assert (r['restore_tables'],r['schema']) in [(39,'011_threads_operations.sql'),(41,'012_instagram_connections.sql'),(42,'013_instagram_images.sql'),(43,'014_instagram_media_fetch.sql'),(46,'015_instagram_worker.sql'),(49,'016_instagram_routine.sql'),(52,'017_facebook_connections.sql'),(53,'018_instagram_formats.sql'),(55,'019_threads_media.sql'),(55,'020_owner_scheduled_publishing.sql'),(55,'021_facebook_reels.sql'),(55,'022_resumable_video_upload.sql'),(57,'023_invited_workspaces.sql')] and r['main_mfa_after_restore']=='valid'
 assert re.fullmatch(r'sosiolab-[\dT-]+\.manifest\.json',r['manifest'])
 print(r['manifest'].removesuffix('.manifest.json'))
 PY
@@ -60,7 +60,7 @@ if [[ -e /etc/sosiolab/keys/facebook-app-secret ]];then
  [[ -f /etc/sosiolab/keys/facebook-app-secret && ! -L /etc/sosiolab/keys/facebook-app-secret ]]
  python3 - "$private/summary.json" <<'PY'
 import json,pathlib,pwd,stat,sys
-r=json.load(open(sys.argv[1]));assert (r['restore_tables'],r['schema']) in [(52,'017_facebook_connections.sql'),(53,'018_instagram_formats.sql'),(55,'019_threads_media.sql'),(55,'020_owner_scheduled_publishing.sql'),(55,'021_facebook_reels.sql'),(55,'022_resumable_video_upload.sql')]
+r=json.load(open(sys.argv[1]));assert (r['restore_tables'],r['schema']) in [(52,'017_facebook_connections.sql'),(53,'018_instagram_formats.sql'),(55,'019_threads_media.sql'),(55,'020_owner_scheduled_publishing.sql'),(55,'021_facebook_reels.sql'),(55,'022_resumable_video_upload.sql'),(57,'023_invited_workspaces.sql')]
 p=pathlib.Path('/etc/sosiolab/keys/facebook-app-secret');s=p.lstat();assert stat.S_ISREG(s.st_mode) and stat.S_IMODE(s.st_mode)==0o600 and s.st_uid==pwd.getpwnam('sosiolab').pw_uid
 PY
  vault_files+=(keys/facebook-app-secret);facebook_secret=true

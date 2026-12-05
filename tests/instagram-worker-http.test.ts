@@ -44,7 +44,7 @@ test('backup55 preserves IG publication proof and revokes identity clearances/ca
   await createLocalBackup(f.pool,source.toString(),process.env.PG_BIN,dir,f.directory);
   const target=new URL(source);target.pathname='/sosiolab_restore_check';if(target.hostname!=='127.0.0.1'||target.port!=='55439'||!/^test_scheduler_[a-f0-9]{32}$/.test(f.schema))throw new Error('Invalid scratch target');
   scratch=createPool(target.toString());await scratch.query('DROP SCHEMA public CASCADE');await scratch.query('CREATE SCHEMA public');
-  const report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,dir,resolve(f.directory,'restored'));assert.deepEqual(report,{tables:55,assets:2});
+  const report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,dir,resolve(f.directory,'restored'));assert.deepEqual(report,{tables:57,assets:2});
   assert.equal((await scratch.query('SELECT count(*)::int AS n FROM instagram_publish_results WHERE verified_at IS NOT NULL')).rows[0].n,1);assert.equal((await scratch.query('SELECT count(*)::int AS n FROM instagram_publish_checks WHERE revoked_at IS NULL')).rows[0].n,0);
   assert.equal((await f.pool.query('SELECT count(*)::int AS n FROM instagram_publish_checks WHERE revoked_at IS NULL')).rows[0].n,1);assert.equal((await f.get(item.delivery.id)).status,'published');
  }finally{if(scratch){await scratch.query(`DROP SCHEMA IF EXISTS ${f.schema} CASCADE`);await scratch.end();}await f.close();}

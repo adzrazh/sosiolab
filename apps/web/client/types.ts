@@ -15,6 +15,7 @@ export interface Brand {
 }
 
 export interface Identity {
+  canInvite?: boolean;
   user: { id: string; email: string };
   workspace: { id: string; name: string; timezone: string };
   csrfToken: string;

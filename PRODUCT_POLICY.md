@@ -1,5 +1,9 @@
 # Kebijakan produk aktif SosioLab
 
+## Akses lewat undangan — 5 Desember 2026
+
+Owner mengotorisasi pengguna keluarga lewat undangan. Administrator instalasi mengundang; penerima membuat login, MFA dan workspace sendiri, lalu menautkan medsosnya sendiri. Setiap workspace dimiliki satu operator dan data/credential/konten/jadwalnya terisolasi. Hak mengundang tidak diwariskan kepada pengguna undangan. Pendaftaran publik, billing dan auto-engagement tetap tidak ditambahkan. Ini mengganti batas satu operator per instalasi yang bertentangan; alur Jadwalkan tetap berlaku bagi masing-masing owner workspace.
+
 8 November2026. Ini mengganti aturan fondasi/pilot yang bertentangan dengan permintaan owner terbaru. Kebijakan ini tidak menyatakan fitur lokal sudah dipasang produksi; status deployment ada pada NEXT_SESSION.
 
 ## Penjadwalan owner

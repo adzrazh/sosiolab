@@ -5,7 +5,7 @@ import {operationsTableCount,validOperationsBackup,validVaultScope,backupScopeKe
 
 test('operations backup accepts exact schema011/012/013/014/015 and rejects mixed/unknown migration sets',async()=>{
  const names=(await readdir(new URL('../packages/database/migrations/',import.meta.url))).filter(n=>n.endsWith('.sql')).sort();
- assert.equal(operationsTableCount(names.slice(0,11)),39);assert.equal(operationsTableCount(names.slice(0,12)),41);assert.equal(operationsTableCount(names.slice(0,13)),42);assert.equal(operationsTableCount(names.slice(0,14)),43);assert.equal(operationsTableCount(names.slice(0,15)),46);assert.equal(operationsTableCount(names.slice(0,16)),49);assert.equal(operationsTableCount(names.slice(0,17)),52);assert.equal(operationsTableCount(names.slice(0,18)),53);assert.equal(operationsTableCount(names),55);
+ assert.equal(operationsTableCount(names.slice(0,11)),39);assert.equal(operationsTableCount(names.slice(0,12)),41);assert.equal(operationsTableCount(names.slice(0,13)),42);assert.equal(operationsTableCount(names.slice(0,14)),43);assert.equal(operationsTableCount(names.slice(0,15)),46);assert.equal(operationsTableCount(names.slice(0,16)),49);assert.equal(operationsTableCount(names.slice(0,17)),52);assert.equal(operationsTableCount(names.slice(0,18)),53);assert.equal(operationsTableCount(names.slice(0,22)),55);assert.equal(operationsTableCount(names),57);
  for(const bad of [[],names.slice(1),[...names,'013_unknown.sql'],[...names.slice(0,11),'012_other.sql'],[...names].reverse(),null])assert.throws(()=>operationsTableCount(bad),/backup_schema_mismatch/);
 });
 test('Facebook secret is accepted only with exact schema017 proof and declared file; cached proof changes with archive scope',()=>{
@@ -19,6 +19,14 @@ test('Facebook secret is accepted only with exact schema017 proof and declared f
  assert.notEqual(backupScopeKey(report),backupScopeKey({...report,facebook_secret_included:false}));
  assert.equal(backupScopeKey({...report,facebook_secret_included:false}),backupScopeKey({...report,facebook_secret_included:undefined}));
  assert.throws(()=>backupScopeKey({...report,restore_tables:49}),/backup_scope_invalid/);
+});
+
+test('schema023 requires 57 verified backup tables and preserves exact vault declarations',()=>{
+ const report={schema:'023_invited_workspaces.sql',restore_tables:57,main_mfa_after_restore:'valid',instagram_secret_included:true,facebook_secret_included:true};
+ assert.equal(validOperationsBackup(report),true);
+ assert.equal(validOperationsBackup({...report,restore_tables:55}),false);
+ assert.equal(validOperationsBackup({...report,schema:'022_resumable_video_upload.sql'}),false);
+ assert.equal(validVaultScope(['sosiolab.env','keys/provider-keyring.json','keys/threads-app-secret','keys/instagram-app-secret','keys/facebook-app-secret'],report),true);
 });
 test('backup metadata preserves legacy39 while schema012 requires explicit41 proof',()=>{
  const old={restore_tables:39,main_mfa_after_restore:'valid'};

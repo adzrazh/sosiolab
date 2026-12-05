@@ -12,6 +12,7 @@ interface BackupManifest {
 }
 const tables=['users','workspaces','memberships','owner_mfa','schema_migrations','brands','ai_principals','internal_access_grants','internal_access_grant_accounts','ai_credentials','asset_uploads','provider_connections','oauth_attempts','instagram_connections','instagram_oauth_attempts','facebook_connections','facebook_oauth_attempts','facebook_page_candidates','instagram_images','instagram_media_fetches','instagram_preparations','instagram_carousel_items','instagram_publish_results','instagram_publish_checks','instagram_account_clearances','instagram_operating_permits','instagram_send_authorizations','idempotency_records','audit_events','assets','brand_profile_revisions','content_items','content_revisions','content_revision_assets','social_accounts','approvals','mock_workspace_controls','mock_brand_controls','mock_account_controls','live_workspace_controls','live_brand_controls','live_account_controls','live_activation_evidence','deliveries','jobs','publish_attempts','mock_receipts','delivery_events','worker_heartbeats','threads_operations_status','threads_account_clearances','threads_operating_permits','threads_operation_alerts','threads_media_fetches','threads_media_preparations'];
 const sha=(bytes:Buffer|string)=>createHash('sha256').update(bytes).digest('hex');
+tables.push('installation_administrators','workspace_invitations');
 
 function within(root:string,key:string) {
   const path=resolve(root,key);
@@ -126,6 +127,8 @@ export async function verifyLocalRestore(connection:string,pgBin?:string,backupR
     if((await target.query("SELECT to_regclass('threads_media_fetches') AS name")).rows[0].name)await target.query('UPDATE threads_media_fetches SET revoked_at=clock_timestamp() WHERE revoked_at IS NULL');
     if((await target.query("SELECT to_regclass('instagram_media_fetches') AS name")).rows[0].name)await target.query('UPDATE instagram_media_fetches SET revoked_at=clock_timestamp() WHERE revoked_at IS NULL');
     await target.query('DELETE FROM sessions');
+    if((await target.query("SELECT to_regclass('workspace_invitations') AS name")).rows[0].name)
+      await target.query('UPDATE workspace_invitations SET revoked_at=COALESCE(revoked_at,clock_timestamp()),mfa_ciphertext=NULL,enrollment_expires_at=NULL WHERE accepted_at IS NULL');
     // A restored snapshot cannot silently re-enable an owner's second factor or its old counters.
     if((await target.query("SELECT to_regclass('owner_mfa') AS name")).rows[0].name)await target.query('DELETE FROM owner_mfa');
     if((await target.query("SELECT to_regclass('ai_credentials') AS name")).rows[0].name){

@@ -142,7 +142,7 @@ test('backup55 restores bytes and capability history but revokes capabilities on
   const cap=await f.issue(),root=resolve(f.directory,'backup');await createLocalBackup(f.pool,f.connection,process.env.PG_BIN,root,f.directory);
   const target=new URL(f.connection);target.pathname='/sosiolab_restore_check';if(target.hostname!=='127.0.0.1'||target.port!=='55439'||!/^test_scheduler_[a-f0-9]{32}$/.test(f.schema))throw new Error('Invalid restore target');
   scratch=createPool(target.toString());await scratch.query('DROP SCHEMA public CASCADE');await scratch.query('CREATE SCHEMA public');
-  const restored=resolve(f.directory,'restored'),report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,root,restored);assert.deepEqual(report,{tables:55,assets:2});
+  const restored=resolve(f.directory,'restored'),report=await verifyLocalRestore(target.toString(),process.env.PG_BIN,root,restored);assert.deepEqual(report,{tables:57,assets:2});
   assert.equal((await scratch.query('SELECT 1 FROM instagram_media_fetches WHERE revoked_at IS NULL')).rowCount,0);assert.equal((await f.pool.query('SELECT 1 FROM instagram_media_fetches WHERE revoked_at IS NULL')).rowCount,1);
   assert.ok((await f.service.read(cap.token)).length);const row=(await scratch.query('SELECT storage_key FROM instagram_images')).rows[0];assert.deepEqual(await readFile(resolve(restored,row.storage_key)),(await f.images.read(f.principal,f.image.id)).bytes);
  }finally{if(scratch){await scratch.query(`DROP SCHEMA IF EXISTS ${f.schema} CASCADE`);await scratch.end();}await f.close();}

@@ -1,0 +1,44 @@
+# Akses lewat undangan dan ruang kerja terpisah — 5 Desember 2026
+
+## Scope dan keputusan owner
+
+Owner meminta agar saudara dapat menggunakan SosioLab lewat undangan, memiliki login dan ruang kerja sendiri, lalu menautkan medsos sendiri. Ini memperluas model satu operator per instalasi menjadi satu owner per workspace dengan administrator instalasi yang mengundang. Tidak membuka pendaftaran publik, SaaS/billing atau auto-engagement.
+
+## Acceptance
+
+- Administrator asal dapat membuat, melihat status dan mencabut undangan lewat Pengaturan. Pengguna undangan tidak mendapat hak mengundang pengguna lain.
+- Undangan terikat email, sekali pakai, kedaluwarsa, token hanya di-hash di DB; tautan dibagikan sendiri oleh owner (tidak ada pengiriman pesan otomatis).
+- Penerimaan undangan membuat password, MFA dan workspace kosong secara atomik. Tidak membuat konten/contoh posting atau menyalin data/credential owner.
+- MFA produksi tetap wajib bagi setiap owner. Login, sesi, OAuth, konten, media, scheduler dan MCP tetap memakai scope workspace/brand/account yang benar.
+- Tidak ada token undangan, seed MFA/password atau respons privat mentah pada log/audit/query URL. Endpoint sensitif no-store, same-origin/CSRF dan rate limit.
+- Migrasi additive baru; jangan edit migrasi terpasang. Perbarui recovery/backup/count schema dan dokumentasi yang mengasumsikan satu owner global. Pertahankan job/koneksi existing.
+- Verifikasi domain/HTTP, expiry/revocation/replay/race, auth/MFA/startup, isolasi dua workspace dan UI, typecheck/lint/build/dokumen. Tes hanya DB test terisolasi dan provider fixture, tanpa publish nyata.
+
+## Deployment dan batas
+
+Source lokal bukan bukti produksi aktif. Deployment harus meninjau baseline/hash/schema/backup/worker aktual dan membutuhkan owner-TTY bila sudo diperlukan. Rollback kode satu-owner lama tidak kompatibel setelah undangan diterima; schema/data pengguna baru tidak boleh dihapus untuk rollback.
+
+## Hasil
+
+## Hasil source dan pengujian
+
+- Implementasi `InvitationService`, endpoint admin/penerima, UI Pengaturan/halaman undangan, password primitive bersama, MFA atomik dan migrasi023. Administrator awal dipisahkan dari owner workspace undangan. Tidak ada pendaftaran umum atau pengiriman email otomatis.
+- Runtime memverifikasi MFA seluruh owner aktif, recovery CLI memilih email dan tidak mencabut sesi/bucket pengguna lain. Notification setup/test memilih workspace administrator. Backup schema023 memverifikasi 57 tabel persistent (59 tabel fisik termasuk sesi/login bucket); restore mencabut pending invitation dan membersihkan seed enrollment pada scratch.
+- 42 tes regresi HTTP/auth, production gate, operasi/backup Facebook/Instagram, penjadwalan owner dan video lulus. Suite undangan/guard/ops terakhir 12 tes lulus; upgrade/restore undangan 2 tes lulus; 7 tes transfer/delegasi sebelumnya lulus. Percobaan awal dua assertion fixture (jumlah tabel fisik dan jam fixture) diperbaiki dan tes terkait diulang lulus.
+- 7 E2E lulus: 2 alur undangan dan 5 alur video/Reel/draf/media existing. Screenshot desktop/mobile diperiksa; tidak ada overflow atau error browser. Pengujian memakai akun/seed sintetis, DB test terisolasi dan adapter provider fixture; tidak mengirim posting nyata.
+- 5 tes Python batas paket/rollback lulus. Typecheck/lint/build/dokumen lulus; build masih memberi warning chunk >500 kB. CI ditambah job PostgreSQL16 dengan role aplikasi non-superuser untuk undangan/auth/guard.
+- Migrasi001–022 tidak diedit. Tidak memigrasi database utama lokal/produksi untuk pengujian. Cluster PostgreSQL lokal khusus SosioLab hanya dimulai kembali untuk DB test.
+
+## Baseline produksi dan paket
+
+SSH baca-saja menemukan current `/opt/sosiolab/releases/20261204-facebook-start-fix-78cf6ee53ba7` dengan web/Threads/Instagram aktif. Inventaris 299 file dibandingkan terhadap Git; selain file fitur ini, tiga perbedaan adalah perbaikan upload/validator lokal yang lebih baru daripada deployment. Source terbaru lokal dipertahankan, versi server hanya disimpan sebagai bukti pembanding privat. Paket menyertakan client/backend upload yang kompatibel dengan build; tes video/transfer/E2E terkait lulus.
+
+Paket overlay disiapkan terhadap proof/hash rilis tersebut, dengan import Linux, password roundtrip dan bash syntax lulus tanpa DB/API provider atau perubahan runtime. Hanya di-staging, belum ada sudo/cutover. Installer owner memverifikasi current/root/hash, backup55 sebelum migrasi, jendela tanpa pengiriman aktif/jadwal 10 menit dekat, snapshot/hash data existing, migrasi additive023, restart hanya layanan SosioLab yang tadinya aktif, backup57/check dan rollback backend kompatibel. SQL terpasang disalin byte-asli dari baseline server; tidak ada downgrade/restore DB utama. Pengulangan helper hasil gagal/ambigu ditolak sampai diagnosis.
+
+Paket final: 30 file payload, SHA256 `85b0b3879fe4f511414ae77fba050e75341ede0c5c6b1178704ebf83035eb761`, konfigurasi owner privat `.local/invitations-release/owner.json`. Mode `--check` memverifikasi archive, installer dan semua source/aset terhadap paket final, lulus. Tidak ada password/token atau paket staging yang masuk Git. Pemeriksaan dokumentasi terakhir: 14 Markdown/30 tautan, lulus.
+
+`sudo -n true` mengonfirmasi password diperlukan. Sesuai AGENTS, owner memasukkannya langsung di terminal. Setelah source/paket terakhir terverifikasi, jalankan `python scripts/install-invitations-owner.py` dari checkout ini; mode `--check` hanya memeriksa paket dan tidak melakukan SSH/sudo. Produksi belum dinyatakan mendukung undangan sampai owner menjalankan helper dan hasil root/public/UI/worker/backup/offsite diverifikasi.
+
+## Pemeriksaan akses Meta terpisah
+
+Rujukan resmi Meta diperiksa: Threads Tester harus menerima undangan melalui Website permissions; akun pengujian Instagram ditambahkan lewat App Roles/API Setup; Facebook memiliki Tester/Authorized App Tester. Role tester untuk pengujian, sementara non-role memerlukan review/akses izin yang sesuai. Tidak mengubah mode/role/izin app Meta. Rujukan dan batas ada pada [panduan undangan](../INVITATIONS.md).

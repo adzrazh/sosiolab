@@ -1,6 +1,6 @@
 # SosioLab
 
-Aplikasi privat untuk satu operator yang mengelola banyak brand di Threads, Instagram Professional, dan Facebook Pages melalui API resmi.
+Aplikasi privat dengan akses lewat undangan. Setiap operator memiliki ruang kerja dan banyak brand sendiri untuk Threads, Instagram Professional, dan Facebook Pages melalui API resmi.
 
 Pilih brand, siapkan konten dan media, pilih akun serta waktu, lalu tekan **Jadwalkan**. Satu tindakan itu menyetujui publikasi otomatis. **Simpan draf** tetap draf. Jadwal berjalan melalui worker di server, sehingga tidak bergantung pada browser yang terbuka.
 
@@ -25,6 +25,8 @@ npm start
 ```
 
 Buka [http://127.0.0.1:4310](http://127.0.0.1:4310). `db:seed` opsional, membuat brand demo pada database pengembangan. Jangan menjalankannya ke database produksi. `npm run dev` memantau perubahan backend; perubahan frontend tetap memerlukan build dan restart web.
+
+Administrator awal dapat membuat undangan dari **Pengaturan ruang kerja**. Penerima membuat password, memasang MFA, lalu masuk ke workspace kosong untuk menautkan medsos miliknya sendiri. Tidak ada pendaftaran publik atau email undangan otomatis. Akses app Meta/tester diperiksa terpisah. Lihat [panduan undangan](docs/INVITATIONS.md).
 
 ## Alur kerja Git
 

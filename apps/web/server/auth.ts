@@ -1,4 +1,6 @@
-import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import {hashPassword,verifyPassword} from '../../../packages/security/password.js';
+export {hashPassword,verifyPassword} from '../../../packages/security/password.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import type { TokenVault } from '../../../packages/security/token-vault.js';
@@ -14,33 +16,6 @@ export function digest(value: string): string {
 
 export function randomToken(): string {
   return randomBytes(32).toString('hex');
-}
-
-function derive(password: string, salt: Buffer): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    scrypt(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 }, (error, key) => {
-      if (error) reject(error);
-      else resolve(key);
-    });
-  });
-}
-
-export async function hashPassword(password: string): Promise<string> {
-  if (password.length < 12 || password.length > 128) {
-    throw new Error('Password harus berisi 12–128 karakter.');
-  }
-  const salt = randomBytes(16);
-  const key = await derive(password, salt);
-  return `scrypt$131072$8$1$${salt.toString('hex')}$${key.toString('hex')}`;
-}
-
-export async function verifyPassword(password: string, encoded: string): Promise<boolean> {
-  const parts = encoded.split('$');
-  if (parts.length !== 6 || parts.slice(0, 4).join('$') !== 'scrypt$131072$8$1'
-    || !/^[0-9a-f]{32}$/.test(parts[4] ?? '') || !/^[0-9a-f]{128}$/.test(parts[5] ?? '')
-    || password.length > 128) return false;
-  const key = await derive(password, Buffer.from(parts[4]!, 'hex'));
-  return timingSafeEqual(key, Buffer.from(parts[5]!, 'hex'));
 }
 
 export function sameToken(first: unknown, second: unknown): boolean {
@@ -123,6 +98,13 @@ export class AuthService {
                                  THEN now() ELSE login_attempts.window_started_at END
       RETURNING attempts`, [digest(key)]);
     return (result.rows[0]?.attempts ?? limit + 1) <= limit;
+  }
+
+  async invitationAllowed(ip:string,token:unknown):Promise<boolean> {
+    const ipAllowed=await this.consumeBucket(`invitation-ip:${ip}`,30);
+    const tokenAllowed=typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)
+      ?await this.consumeBucket(`invitation-token:${digest(token)}`,15):true;
+    return ipAllowed&&tokenAllowed;
   }
 
   async login(request: FastifyRequest, reply: FastifyReply, email: string, password: string, totp?:string): Promise<'invalid' | 'limited' | string> {

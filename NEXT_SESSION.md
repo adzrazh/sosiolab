@@ -1,5 +1,9 @@
 # Status source dan kelanjutan
 
+## Undangan — siap lokal, menunggu pemasangan owner 5 Desember 2026
+
+Owner mengotorisasi undangan pengguna keluarga dengan workspace/login/MFA terpisah. Source feature dan migrasi023 tersedia; status tes/paket ada pada [workstream undangan](docs/workstreams/invited-workspaces-2026-12-05.md). Belum dipasang produksi dalam pekerjaan ini. Pemeriksaan SSH baca-saja menemukan current rilis `20261204-facebook-start-fix-78cf6ee53ba7`, lebih baru dari catatan November di bawah; web/Threads/Instagram aktif. Pemasangan memerlukan sudo owner langsung, bukan password lewat agen/chat. Panduan alur pengguna dan akses Meta: [Undangan](docs/INVITATIONS.md).
+
 ## Checkout aktif — 5 Desember 2026
 
 Pengembangan owner dan push GitHub memakai satu folder: `D:\sosiolab`, branch `main`, upstream `origin/main` pada `adzrazh/sosiolab`. Source aplikasi terbaru dipertahankan; metadata Git lama dan dokumen sebelumnya dicadangkan di `.local`. Arsip lama tetap lokal melalui `.gitignore`. Baca [workstream penyatuan checkout](docs/workstreams/unify-github-checkout-2026-12-05.md). Tidak ada deployment atau mutasi database dalam pekerjaan repository ini.

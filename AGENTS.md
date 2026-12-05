@@ -6,7 +6,7 @@ Permintaan owner terbaru mengalahkan keputusan lama. Baca [PRODUCT_POLICY](PRODU
 
 ## Produk
 
-- Produk privat mandiri: satu operator, banyak brand; Threads, Instagram Professional dan Facebook Pages. TikTok, SaaS/billing dan auto-engagement hanya ditambah bila diminta.
+- Produk privat dengan undangan: satu operator per workspace, banyak brand; administrator instalasi mengundang pengguna ke workspace terpisah. Threads, Instagram Professional dan Facebook Pages. Pendaftaran publik, TikTok, SaaS/billing dan auto-engagement hanya ditambah bila diminta.
 - Brand aktif menetapkan konteks seluruh halaman. Percobaan OAuth yang belum selesai bukan akun aktif kedua.
 - Satu tindakan **Jadwalkan** menyetujui isi, media, akun dan waktunya. Jangan menambah review kedua, izin rutin 30 hari atau persetujuan format tambahan.
 - **Simpan draf** tidak menjadwalkan atau menerbitkan. Jadwal sah diproses otomatis oleh worker server.

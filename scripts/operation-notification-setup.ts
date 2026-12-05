@@ -14,7 +14,7 @@ try{
  const token=await terminalSecret('Token bot Telegram SosioLab (tersembunyi): '),chatId=await terminalSecret('Chat ID tujuan milikmu (tersembunyi): ');
  const send=telegramAlertSender({token,chatId}),services=await runtimeServices(runtimeConfig());await productionAuthGate(pool,services.vault,true);
  if(!services.threadsOAuth||!services.vault)throw new Error('runtime_incomplete');
- const rows=(await pool.query('SELECT id FROM workspaces')).rows;if(rows.length!==1)throw new Error('workspace_invalid');
+ const rows=(await pool.query('SELECT workspace_id AS id FROM installation_administrators')).rows;if(rows.length!==1)throw new Error('workspace_invalid');
  const maintenance=new ThreadsMaintenance(pool,new ConnectionService(pool,services.vault,{mode:'live',liveGateway:services.threadsOAuth.gateway}),send);
  if(!await maintenance.test(rows[0].id))throw new Error('test_failed');
  await writeFile(path,JSON.stringify({kind:'telegram',token,chatId}),{mode:0o600,flag:'wx'});
