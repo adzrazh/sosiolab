@@ -1,0 +1,28 @@
+[Unit]
+Description=SosioLab isolated PostgreSQL
+After=network.target
+
+[Service]
+Type=simple
+User=sosiolabpg
+Group=sosiolabpg
+RuntimeDirectory=sosiolab-postgres
+RuntimeDirectoryMode=0700
+ExecStart=/opt/sosiolab/postgresql/16.15/bin/postgres -D /var/lib/sosiolab/postgres -c config_file=/etc/sosiolab/postgresql.conf
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGINT
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/sosiolab/postgres
+CapabilityBoundingSet=
+MemoryMax=768M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

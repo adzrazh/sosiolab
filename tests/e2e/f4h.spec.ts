@@ -1,0 +1,21 @@
+import {test,expect,selectBrand} from '../e2e-fixtures.js';
+import {readFileSync,mkdirSync} from 'node:fs';
+mkdirSync('.local/e2e/f4h',{recursive:true});
+test('routine permission requires explicit account review, fails closed until checks pass, and revokes without unpausing',async({page})=>{
+ const owner=JSON.parse(readFileSync('.local/e2e-auth.json','utf8'));
+ await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(owner.email);await page.getByLabel('Password',{exact:true}).fill(owner.password);await page.getByRole('button',{name:'Masuk ke ruang kerja',exact:true}).click();await expect(page).toHaveURL(/\/app$/);
+ const id='11111111-1111-4111-8111-111111111111';let ready=false,permit=false,grants=0;
+ await page.route('**/api/v1/threads-publishing/readiness',r=>r.fulfill({json:{readiness:{available:true,runtime_enabled:true,format:'text',activation_required:true}}}));
+ await page.route('**/api/v1/threads-publishing/workspace?brand_id=*',r=>r.fulfill({json:{accounts:[],contents:[],deliveries:[],health:{controls:[]}}}));
+ await page.route('**/api/v1/threads-publishing/operations?brand_id=*',r=>r.fulfill({json:{operations:{checks:{ready},accounts:[{id,display_name:'@fixture_only',provider_account_id:'123456789',binding_version:1,operation_version:permit?1:0,publishing_paused:true,disposition:null,permit:permit?{id:'permit-fixture',valid_until:'2026-11-20T10:00:00Z'}:null}],alerts:[]}}}));
+ await page.route('**/api/v1/threads-publishing/accounts/*/permit',r=>{grants++;expect(r.request().postDataJSON()).toEqual({expected_binding_version:1,expected_operation_version:0,reviewed_account:true,reviewed_media:false,no_other_publisher:true});permit=true;return r.fulfill({json:{permit:{id:'permit-fixture'}}});});
+ await page.route('**/api/v1/threads-publishing/accounts/*/revoke-permit',r=>{permit=false;return r.fulfill({json:{revoked:true}});});
+ await page.goto('/app/threads/settings/publishing');await selectBrand(page,{label:'Brand C'});
+ const grant=page.getByRole('button',{name:'Izinkan operasi akun selama 30 hari',exact:true});await expect(grant).toBeDisabled();
+ await page.getByRole('checkbox',{name:/Saya mengizinkan operasi rutin/}).check();await page.getByRole('checkbox',{name:/Saya memastikan tidak ada publisher lain/}).check();await expect(grant).toBeDisabled();
+ ready=true;await page.getByRole('button',{name:'Periksa operasi',exact:true}).click();await expect(grant).toBeEnabled();await grant.click();
+ await expect(page.getByText(/Izin operasi berlaku sampai/)).toBeVisible();expect(grants).toBe(1);await expect(page.getByText(/Akun dijeda/)).toBeVisible();
+ await page.getByRole('button',{name:'Cabut izin operasi dan jeda akun',exact:true}).click();await expect(page.getByText(/Izin operasi belum diberikan/)).toBeVisible();await expect(grant).toBeDisabled();
+ await page.setViewportSize({width:1440,height:1050});await page.screenshot({path:'.local/e2e/f4h/operations-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);await page.screenshot({path:'.local/e2e/f4h/operations-mobile.png',fullPage:true});
+});

@@ -1,0 +1,17 @@
+* text=auto
+*.sql text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.png binary
+*.conf text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+*.mjs text eol=lf
+*.example text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+# Migration checksums use exact bytes; preserve the owner source on every OS.
+packages/database/migrations/*.sql -text

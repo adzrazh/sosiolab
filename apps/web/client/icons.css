@@ -1,0 +1,7 @@
+.app-icon{display:inline-block;flex-shrink:0;vertical-align:middle;pointer-events:none}
+.brand-icon{fill:currentColor;stroke:none}
+.back-link{display:inline-flex;align-items:center;gap:6px}
+.provider-icon{display:inline-flex;align-items:center;justify-content:center}
+.attachment-move{display:inline-flex;align-items:center;gap:3px}
+.social-more{display:inline-flex;align-items:center;justify-content:center}
+.calendar-chip-top .platform-mark{display:inline-flex;align-items:center;justify-content:center}

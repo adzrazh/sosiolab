@@ -1,0 +1,28 @@
+[Unit]
+Description=SosioLab Threads text worker (requires explicit pilot activation)
+After=network.target sosiolab-postgres.service
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=simple
+User=sosiolab
+Group=sosiolab
+WorkingDirectory=/opt/sosiolab/current
+EnvironmentFile=/etc/sosiolab/sosiolab.env
+ExecStart=/opt/sosiolab/runtime/bin/node /opt/sosiolab/current/node_modules/tsx/dist/cli.mjs apps/worker/threads-index.ts
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=330
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sosiolab/media
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=384M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

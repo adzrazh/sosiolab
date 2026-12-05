@@ -1,0 +1,17 @@
+[Unit]
+Description=Encrypted SosioLab backup with isolated restore verification
+After=sosiolab-postgres.service
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/sosiolab/current/deploy/backup-operations.sh
+TimeoutStartSec=900
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sosiolab
+ProtectHome=read-only
+PrivateTmp=true
+MemoryMax=768M
+CPUQuota=75%

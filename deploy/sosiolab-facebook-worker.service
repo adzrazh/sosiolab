@@ -1,0 +1,30 @@
+[Unit]
+Description=SosioLab Facebook Page Reel worker
+After=network-online.target sosiolab-postgres.service
+Wants=network-online.target
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=simple
+User=sosiolab
+Group=sosiolab
+WorkingDirectory=/opt/sosiolab/current
+EnvironmentFile=/etc/sosiolab/sosiolab.env
+Environment=SOSIOLAB_FACEBOOK_PUBLISHING_ENABLED=true
+Environment=SOSIOLAB_AUTOMATIC_SCHEDULING=true
+ExecStart=/opt/sosiolab/runtime/bin/node /opt/sosiolab/current/node_modules/tsx/dist/cli.mjs apps/worker/facebook-index.ts
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=300
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=384M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

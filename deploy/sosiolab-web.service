@@ -1,0 +1,28 @@
+[Unit]
+Description=SosioLab private web (publishing paused)
+After=network.target sosiolab-postgres.service
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=simple
+User=sosiolab
+Group=sosiolab
+WorkingDirectory=/opt/sosiolab/current
+EnvironmentFile=/etc/sosiolab/sosiolab.env
+ExecStart=/opt/sosiolab/runtime/bin/node /opt/sosiolab/current/node_modules/tsx/dist/cli.mjs apps/web/server/index.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/sosiolab
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=1536M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

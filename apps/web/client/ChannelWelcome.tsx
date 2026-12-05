@@ -1,0 +1,37 @@
+import {useEffect,useRef,useState} from 'react';
+import type {Provider} from '../../../packages/domain/editorial-types.js';
+import type {Brand,Identity} from './types.js';
+import type {ChannelConnection} from './channel-connections.js';
+import {channelNames,channelPath} from './channel-paths.js';
+import {BrandIcon} from './icons.js';
+import {Icon,Link} from './ui.js';
+import {api,failureMessage} from './api.js';
+import {useUnsavedBrandChanges} from './BrandContext.js';
+import './channel-welcome.css';
+export function ChannelWelcome({provider,brand,identity,connection,onRetry}:{provider:Provider;brand:Brand;identity:Identity;connection:ChannelConnection;onRetry:()=>void}){
+ const [ready,setReady]=useState<boolean|null>(null),[readError,setReadError]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),key=useRef(crypto.randomUUID()),inflight=useRef(false);
+ useUnsavedBrandChanges(false,busy);
+ useEffect(()=>{let active=true;setReady(null);setReadError(false);void api<{readiness:{live_ready?:boolean;connection_ready?:boolean}}>(provider==='threads'?'/connections/readiness':`/${provider}/readiness`).then(r=>{if(active)setReady(provider==='threads'?r.readiness.live_ready===true:r.readiness.connection_ready===true);}).catch(()=>{if(active)setReadError(true);});return()=>{active=false;};},[brand.id,provider]);
+ async function connect(){
+  if(!ready||busy||inflight.current||connection.state!=='empty')return;inflight.current=true;setBusy(true);setError('');
+  try{const result=await api<{redirect_path:string}>(`/brands/${brand.id}/connections/${provider}/oauth`,{method:'POST',headers:{'X-CSRF-Token':identity.csrfToken,'Idempotency-Key':key.current},body:'{}'});if(!new RegExp(`^/oauth/${provider}/authorize/[a-f0-9-]{36}$`).test(result.redirect_path))throw new Error('Arah login belum dapat diverifikasi.');window.location.assign(result.redirect_path);}
+  catch(cause){setError(failureMessage(cause));}finally{inflight.current=false;setBusy(false);}
+ }
+ const name=channelNames[provider],review=['review','reconnect'].includes(connection.state),action=review?<Link className="button primary" href={channelPath(provider,'settings')}>{connection.state==='review'?'Lanjutkan pemeriksaan akun':'Sambungkan ulang '+name}<Icon name="arrow" size={16}/></Link>:<button className="button primary" disabled={!ready||busy||connection.state!=='empty'} onClick={()=>void connect()}><Icon name="plus" size={17}/>{busy?'Membuka login…':'Hubungkan '+name}</button>;
+ if(connection.state==='loading')return <section className="panel-card channel-welcome-state" role="status"><Icon name="more" size={28}/><h1>Memeriksa koneksi {name}…</h1><p>Membaca akun untuk {brand.name}.</p></section>;
+ if(connection.state==='error')return <section className="panel-card channel-welcome-state"><Icon name="pulse" size={28}/><h1>Koneksi {name} belum dapat diperiksa.</h1><p role="alert">Status akun untuk {brand.name} gagal dibaca. Coba lagi sebelum membuka ruang konten.</p><button className="button secondary" onClick={onRetry}>Periksa koneksi lagi</button><Link href={channelPath(provider,'settings')}>Buka pengaturan koneksi</Link></section>;
+ return <section className="channel-welcome" aria-label={`Mulai dengan ${name}`}>
+  <header><span className={'channel-symbol '+provider}><BrandIcon name={provider} size={25}/></span><div><h1>{name} untuk {brand.name}</h1><p>Satu ruang untuk akun dan konten brand ini.</p></div></header>
+  <div className="channel-connect-banner"><div><h2>{connection.state==='review'?'Selesaikan koneksi akun':connection.state==='reconnect'?'Hubungkan kembali akunmu':'Hubungkan '+(provider==='facebook'?'Facebook Page':'akun '+name)}</h2><p>{review?'Periksa identitas dan izin akun sebelum kembali ke ruang konten.':'Setelah akun terhubung, ruang konten '+name+' milik '+brand.name+' akan terbuka di sini.'}</p></div>{action}</div>
+  {provider==='facebook'&&ready&&connection.state==='empty'&&<p><Link className="text-link" href={channelPath(provider,'settings')}>Hubungkan dari portofolio bisnis <Icon name="arrow" size={15}/></Link></p>}
+  {error&&<p role="alert" className="error-message">{error}</p>}
+  {readError&&<p className="pending-notice">Kesiapan login belum dapat dibaca. <Link href={channelPath(provider,'settings')}>Periksa pengaturan koneksi</Link>.</p>}
+  {ready===false&&<p className="pending-notice">Login {name} belum dikonfigurasi di server ini. Kamu tetap bisa melihat contoh alurnya di bawah.</p>}
+  <div className="channel-benefits">
+   <article><div className="channel-benefit-heading"><h2>{provider==='facebook'?'Draf tertata per brand':'Kalender konten yang jelas'}</h2><Icon name="calendar" size={22}/></div><p>{provider==='facebook'?'Siapkan Reel untuk Page yang terhubung dari kalender.':'Tentukan tanggal dan jam, lalu lihat konten dalam kalender dan daftar kanal ini.'}</p><div className="channel-demo-calendar" aria-label="Contoh tampilan kalender"><span className="channel-demo-label">Contoh tampilan</span><div className="channel-demo-days">{['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=><span key={d}>{d}</span>)}</div><div className="channel-demo-slots">{Array.from({length:14},(_,i)=><span key={i}>{i+1}{[2,7,10].includes(i)&&<i/>}</span>)}</div></div></article>
+   <article><div className="channel-benefit-heading"><h2>Susun dan lihat pratinjau</h2><Icon name="edit" size={22}/></div><p>{provider==='threads'?'Tulis caption Threads dan lihat contoh tampilannya sebelum menjadwalkan.':'Tulis caption, pilih media dan lihat pratinjau '+name+' dalam satu editor.'}</p><div className="channel-demo-post" aria-label="Contoh pratinjau posting"><span className="channel-demo-label">Contoh tampilan</span><div><span className="channel-demo-avatar"><Icon name="user" size={16}/></span><strong>Akun brand</strong><BrandIcon name={provider} size={18}/></div>{provider!=='threads'&&<div className="channel-demo-media"><Icon name="image" size={28}/></div>}<i/><i/><i/><div className="channel-demo-actions"><Icon name="heart" size={18}/><Icon name="comment" size={18}/><Icon name="send" size={18}/></div></div></article>
+   <article><div className="channel-benefit-heading"><h2>Ketahui status setiap konten</h2><Icon name="check" size={22}/></div><p>{provider==='facebook'?'Draf dan media tetap berada dalam ruang Page brand yang kamu pilih.':'Lihat draf, antrean dan hasil pengiriman tanpa mencampur akun dari brand lain.'}</p><div className="channel-demo-list" aria-label="Contoh daftar konten"><span className="channel-demo-label">Contoh tampilan</span>{(provider==='facebook'?['Ide konten','Draf tersimpan','Siap ditinjau']:['Draf','Terjadwal','Terbit']).map((status,i)=><div key={status}><span><Icon name={i===0?'edit':i===1?'calendar':'check'} size={16}/></span><i/><strong>{status}</strong></div>)}</div></article>
+  </div>
+  <footer className="channel-connect-footer"><div><h2>Mulai dengan akun {name} milik {brand.name}</h2><p>{provider==='instagram'?'Gunakan akun Professional (Business atau Creator). Story memerlukan Business.':provider==='facebook'?'Hubungkan Page yang kamu kelola. Koneksi ini membuka pengelolaan draf.':'Login, periksa identitas akun, lalu konfirmasikan untuk brand ini.'}</p><small>Ilustrasi di atas adalah contoh alur, bukan data akunmu.</small></div><Link className="button secondary" href={channelPath(provider,'settings')}>Pengaturan koneksi <Icon name="arrow" size={16}/></Link></footer>
+ </section>;
+}

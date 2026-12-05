@@ -1,0 +1,23 @@
+import {test,expect,selectBrand} from '../e2e-fixtures.js';
+import {readFileSync,mkdirSync} from 'node:fs';
+mkdirSync('.local/e2e/f3a',{recursive:true});
+test('owner configures inactive delegation, limits brand scope, revokes and handles mobile/errors',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  const owner=JSON.parse(readFileSync('.local/e2e-auth.json','utf8')) as {email:string;password:string};
+  await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(owner.email);await page.getByLabel('Password',{exact:true}).fill(owner.password);await page.getByRole('button',{name:'Masuk ke ruang kerja',exact:true}).click();await expect(page).toHaveURL(/\/app$/);
+  await page.goto('/app/automation');await expect(page.getByRole('heading',{name:'Autonomous bounded',exact:true})).toBeVisible();
+  await expect(page.getByText('Belum ada principal AI.',{exact:true})).toBeVisible();
+  await page.getByLabel('Nama principal',{exact:true}).fill('DEMO F3A · Asisten editorial');await page.getByRole('button',{name:'Buat principal nonaktif',exact:true}).click();
+  const principal=page.locator('.delegation-records article').filter({has:page.getByRole('heading',{name:'DEMO F3A · Asisten editorial',exact:true})});await expect(principal.getByText('Nonaktif',{exact:true})).toBeVisible();
+  await selectBrand(page,{label:'Brand E'});await page.getByLabel('Principal',{exact:true}).selectOption({label:'DEMO F3A · Asisten editorial'});
+  await page.getByRole('checkbox',{name:'Baca konteks brand',exact:true}).check();await page.getByRole('checkbox',{name:'Baca konten',exact:true}).check();await page.getByRole('checkbox',{name:'Buat dan revisi draf',exact:true}).check();await page.getByRole('button',{name:'Buat grant nonaktif',exact:true}).click();
+  const grant=page.locator('.delegation-list article').filter({has:page.getByRole('heading',{name:'DEMO F3A · Asisten editorial · Brand E',exact:true})});await expect(grant.getByText('Nonaktif',{exact:true})).toBeVisible();await expect(grant.getByText(/0 akun eksplisit/)).toBeVisible();
+  await grant.getByRole('button',{name:'Aktifkan grant',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Aktifkan principal terlebih dahulu');
+  await principal.getByRole('button',{name:'Aktifkan principal',exact:true}).click();await expect(principal.getByText('Aktif',{exact:true})).toBeVisible();await grant.getByRole('button',{name:'Aktifkan grant',exact:true}).click();await expect(grant.getByText('Diaktifkan',{exact:true})).toBeVisible();
+  await page.setViewportSize({width:1440,height:1100});await page.evaluate(()=>{(document.activeElement as HTMLElement|null)?.blur();window.scrollTo(0,0);});await page.screenshot({path:'.local/e2e/f3a/delegation-desktop.png',fullPage:true});
+  await page.reload();await expect(grant.getByText('Diaktifkan',{exact:true})).toBeVisible();
+  await grant.getByRole('button',{name:'Cabut grant',exact:true}).click();await expect(grant.getByText('Dicabut',{exact:true})).toBeVisible();await expect(grant.getByRole('button',{name:'Aktifkan grant',exact:true})).toHaveCount(0);
+  await principal.getByRole('button',{name:'Nonaktifkan principal',exact:true}).click();await expect(principal.getByText('Nonaktif',{exact:true})).toBeVisible();
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{(document.activeElement as HTMLElement|null)?.blur();window.scrollTo(0,0);});await page.screenshot({path:'.local/e2e/f3a/delegation-mobile.png',fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  await page.route('**/api/v1/ai/grants',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{code:'fixture',message:'Layanan fixture belum tersedia.'}})}));await page.reload();await expect(page.getByRole('alert')).toContainText('Layanan fixture belum tersedia.');await page.unroute('**/api/v1/ai/grants');await page.getByRole('button',{name:'Muat data terbaru',exact:true}).click();await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
+});

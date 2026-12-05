@@ -1,0 +1,27 @@
+[Unit]
+Description=SosioLab Instagram single-JPEG worker (default disabled; exact pilot evidence required)
+After=network.target sosiolab-postgres.service
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=simple
+User=sosiolab
+Group=sosiolab
+WorkingDirectory=/opt/sosiolab/current
+EnvironmentFile=/etc/sosiolab/sosiolab.env
+ExecStart=/opt/sosiolab/runtime/bin/node /opt/sosiolab/current/node_modules/tsx/dist/cli.mjs apps/worker/instagram-index.ts
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=330
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sosiolab/media
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=384M
+CPUQuota=100%
+
+# No Install section: pilot service must not be enabled at boot.

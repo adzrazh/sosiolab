@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted SosioLab backup
+
+[Timer]
+OnCalendar=*-*-* 19:00:00 UTC
+Persistent=true
+Unit=sosiolab-operations-backup.service
+
+[Install]
+WantedBy=timers.target

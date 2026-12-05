@@ -1,0 +1,11 @@
+[Unit]
+Description=Verify SosioLab operational proofs every five minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=5min
+Persistent=true
+Unit=sosiolab-operations-check.service
+
+[Install]
+WantedBy=timers.target

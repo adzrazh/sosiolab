@@ -1,0 +1,24 @@
+import {BrandIcon} from './icons.js';
+import {useState} from 'react';
+import type {Provider} from '../../../packages/domain/editorial-types.js';
+import {Icon} from './ui.js';
+import {channelNames} from './channel-paths.js';
+
+export function PlatformMark({provider}:{provider:Provider}){
+ return <span className={`compose-platform ${provider}`} role="img" aria-label={channelNames[provider]}><BrandIcon name={provider} size={22}/></span>;
+}
+function Action({kind}:{kind:'heart'|'comment'|'repost'|'send'|'save'|'like'}){return <Icon name={kind} size={22}/>;}
+export function SocialPostPreview({provider,name,text,image,alt,instagramType='post',media:items}:{provider:Provider;name:string;text:string;image?:string;alt:string;instagramType?:'post'|'reel'|'story';media?:{url:string;video:boolean}[]}){
+ const [device,setDevice]=useState<'phone'|'desktop'>('phone');
+ const [position,setPosition]=useState(0),index=Math.min(position,Math.max(0,(items?.length??1)-1)),item=items?.[index];
+ const caption=text||'Caption posting akan terlihat di sini.';
+ const avatar=<span className="social-avatar" aria-hidden="true">{Array.from(name)[0]?.toUpperCase()}</span>;
+ const media=item?.video?<video className="social-media" src={item.url} controls playsInline preload="metadata" aria-label="Pratinjau video"/>:item||image?<img className="social-media" src={item?.url??image} alt={alt||'Pratinjau gambar'}/>:provider==='instagram'?<div className="social-empty-media"><Icon name="image" size={36}/><span>Tambahkan {instagramType==='reel'?'video':'media'} untuk pratinjau</span></div>:null;
+ return <aside className="post-composer-preview" aria-label={`Pratinjau ${channelNames[provider]}`}>
+  <div className="preview-controls"><PlatformMark provider={provider}/><div role="group" aria-label="Perangkat pratinjau"><button type="button" aria-label="Pratinjau ponsel" aria-pressed={device==='phone'} onClick={()=>setDevice('phone')}><Icon name="phone" size={18}/></button><button type="button" aria-label="Pratinjau desktop" aria-pressed={device==='desktop'} onClick={()=>setDevice('desktop')}><Icon name="desktop" size={18}/></button></div></div>
+  <div className="preview-scroll"><article className={`social-post ${provider} ${device} ${provider==='instagram'?'instagram-'+instagramType:''}`} data-testid={`${provider}-preview`}>
+   <header>{avatar}<div><strong>{name}</strong>{provider==='facebook'&&<small>Pratinjau · <span role="img" aria-label="Public"><Icon name="globe" size={12}/></span></small>}</div><span className="social-more" aria-hidden="true"><Icon name="more" size={20}/></span></header>
+   {provider==='threads'?<div className="threads-post-body"><p className={!text?'social-placeholder':''}>{caption}</p>{media}{(items?.length??0)>1&&<div className="carousel-preview-controls"><button type="button" aria-label="Media sebelumnya" disabled={index===0} onClick={()=>setPosition(index-1)}><Icon name="chevron-left" size={16}/></button><span>{index+1} / {items!.length}</span><button type="button" aria-label="Media berikutnya" disabled={index===items!.length-1} onClick={()=>setPosition(index+1)}><Icon name="chevron" size={16}/></button></div>}<div className="social-actions"><Action kind="heart"/><Action kind="comment"/><Action kind="repost"/><Action kind="send"/></div></div>:provider==='instagram'?<>{instagramType!=='post'?<div className="instagram-vertical"><span className="instagram-placement-name">{instagramType==='reel'?'Reel':'Story'}</span>{media}{instagramType==='reel'&&<div className="reel-caption"><strong>{name}</strong><p>{text||'Caption Reel akan terlihat di sini.'}</p><div className="social-actions"><Action kind="heart"/><Action kind="comment"/><Action kind="send"/></div></div>}</div>:<>{media}{(items?.length??0)>1&&<div className="carousel-preview-controls"><button type="button" aria-label="Media sebelumnya" disabled={index===0} onClick={()=>setPosition(index-1)}><Icon name="chevron-left" size={16}/></button><span>{index+1} / {items!.length}</span><button type="button" aria-label="Media berikutnya" disabled={index===items!.length-1} onClick={()=>setPosition(index+1)}><Icon name="chevron" size={16}/></button></div>}<div className="social-actions"><Action kind="heart"/><Action kind="comment"/><Action kind="send"/><span/><Action kind="save"/></div><p className={`instagram-caption ${!text?'social-placeholder':''}`}><strong>{name}</strong> {caption}</p></>}</>:<><p className={`facebook-caption ${!text?'social-placeholder':''}`}>{caption}</p>{media}<div className="facebook-actions"><span><Action kind="like"/>Suka</span><span><Action kind="comment"/>Komentari</span><span><Action kind="repost"/>Bagikan</span></div></>}
+  </article><p className="preview-disclaimer">Pratinjau {channelNames[provider]} · identitas contoh memakai nama brand.<br/>Tampilan akhir dapat berbeda di aplikasi.</p></div>
+ </aside>;
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=SosioLab Instagram routine JPEG worker (owner permit and pause gates)
+After=network-online.target sosiolab-postgres.service sosiolab-instagram-worker.service
+Wants=network-online.target
+Requires=sosiolab-postgres.service
+Conflicts=sosiolab-instagram-worker.service
+
+[Service]
+Type=simple
+User=sosiolab
+Group=sosiolab
+WorkingDirectory=/opt/sosiolab/current
+EnvironmentFile=/etc/sosiolab/sosiolab.env
+ExecStart=/opt/sosiolab/runtime/bin/node /opt/sosiolab/current/node_modules/tsx/dist/cli.mjs apps/worker/instagram-index.ts
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=330
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sosiolab/media
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=384M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

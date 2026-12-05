@@ -1,0 +1,11 @@
+[Unit]
+Description=Maintain SosioLab Threads access every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Persistent=true
+Unit=sosiolab-threads-maintenance.service
+
+[Install]
+WantedBy=timers.target

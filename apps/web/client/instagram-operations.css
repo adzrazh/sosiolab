@@ -1,0 +1,19 @@
+.ig-operations-heading,.ig-operations-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ig-operations-heading h2,.ig-operations-heading h3{margin:0}
+.ig-operations-summary{justify-content:flex-start;margin:16px 0;font-size:.9rem}
+.ig-operations-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;margin:16px 0;gap:0 24px}
+.ig-operations-checks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ig-operations-checks strong,.ig-operations-checks small{display:block}
+.ig-operations-checks small{font-size:.78rem;color:var(--muted);margin-top:4px}
+.ig-operations-account{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ig-operations-account dt{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.ig-operations-account dd{margin:0;overflow-wrap:anywhere}
+.ig-operations-details summary{cursor:pointer;font-weight:600;padding:12px 0}
+.instagram-operations .connection-review{margin-top:16px}
+@media(max-width:700px){.ig-operations-checks,.ig-operations-account{grid-template-columns:1fr}.ig-operations-checks li>div{min-width:0}.ig-operations-checks .badge{flex-shrink:0}}
+.ig-routine-permission{border-top:1px solid var(--line);padding-top:1rem;display:grid;gap:.75rem}
+.ig-routine-permission details{display:grid;gap:.75rem}
+.ig-routine-permission details label{display:block;margin:.75rem 0}
+.ig-routine-permission details label.review-checkbox{display:flex;align-items:flex-start;gap:.65rem}
+.ig-routine-permission select{margin-left:.5rem;max-width:100%}
+.ig-routine-permission button{white-space:normal;max-width:100%;justify-self:start}

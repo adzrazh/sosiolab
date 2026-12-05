@@ -1,0 +1,18 @@
+# Status source dan kelanjutan
+
+## Baseline repository — 5 Desember 2026
+
+Repository bersih ini diambil dari source terbaru di checkout owner, termasuk perubahan yang belum di-commit. Git dimulai dari baseline baru; riwayat operasi, handoff privat, helper `.cmd` sesi, data lokal dan credential tidak dibawa.
+
+Source mencakup web React/Fastify, service domain, MCP stdio, worker Threads/Instagram/Facebook, video upload, pembatalan/penghapusan konten dan migrasi hingga `022_resumable_video_upload.sql`. Jangan menyimpulkan schema produksi dari jumlah migrasi di repository. Jalankan runner migrasi pada database pengembangan baru.
+
+Verifikasi produksi terakhir yang dicatat checkout asal bertanggal 9 November 2026: otomatis Threads/Instagram, kalender/video, koneksi ringkas dan aksi konten; Facebook publisher dan MCP remote/runner AI belum aktif saat itu. Kondisi tersebut bukan pemeriksaan produksi pada tanggal baseline ini. Tidak ada akses server atau akun sosial yang disertakan.
+
+## Memulai pekerjaan baru
+
+1. Baca kebijakan produk dan instruksi agen.
+2. Siapkan lingkungan sendiri sesuai [panduan lokal](docs/LOCAL_DEVELOPMENT.md), tanpa menyalin DB/token dari produk atau mesin lain.
+3. Jalankan pemeriksaan relevan dan catat hasil di workstream pekerjaan.
+4. Periksa deployment aktual sebelum mengubah produksi. Jangan mengulang helper yang baseline/hasil sebelumnya belum dipastikan.
+
+Lihat [pemeriksaan baseline](docs/workstreams/github-clean-2026-12-05.md) untuk hasil verifikasi repository ini.

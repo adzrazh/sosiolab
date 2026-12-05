@@ -1,0 +1,17 @@
+[Unit]
+Description=Verify SosioLab legacy fence and offsite receipts
+After=sosiolab-postgres.service
+Requires=sosiolab-postgres.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/sosiolab/current/deploy/check-operations.sh
+TimeoutStartSec=60
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sosiolab/operations
+ProtectHome=read-only
+PrivateTmp=true
+MemoryMax=192M
+CPUQuota=50%
