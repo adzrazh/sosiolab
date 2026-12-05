@@ -127,11 +127,11 @@ class Release:
             out.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
             out.write_bytes(data); out.chmod(0o644); files[name] = sha(data)
         # Applied SQL comes exclusively from the verified baseline, preserving exact checksums.
-        (target/'node_modules').symlink_to(self.base/'node_modules', target_is_directory=True)
         (target/'release-proof.json').write_text(json.dumps(files,sort_keys=True))
         (target/'release-proof.json').chmod(0o644)
         for parent in sorted((p for p in target.rglob('*') if p.is_dir() and not p.is_symlink()),key=lambda p:len(p.parts)):
             parent.chmod(0o755)
+        (target/'node_modules').symlink_to(self.base/'node_modules', target_is_directory=True)
         verify_release(target)
 
     def backup(self, count):
