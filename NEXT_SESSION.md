@@ -1,6 +1,10 @@
 # Status source dan kelanjutan
 
-## Undangan — siap lokal, menunggu pemasangan owner 5 Desember 2026
+## Undangan — pemasangan tertahan disk VPS penuh, 6 Desember 2026
+
+Owner sudah menjalankan helper paket `089800af…`, tetapi laporan root menunjukkan gagal `pre_migration_backup` sebelum migrasi/cutover. Current tetap rilis 4 Desember; empat layanan aktif. Disk `/dev/sda1` 100%, tersisa sekitar11MB; backup terenkripsi valid terakhir masih1Desember (schema022/55). Source/hash current399file lulus, tidak ada candidate/rollback undangan dibuat. Jangan ulang installer lama. Audit ruang yang hanya bisa dibaca root disiapkan lewat `python scripts/inspect-invitations-owner.py`; tidak menghapus, restart, backup atau migrasi. Setelah laporan tersedia, tentukan pemulihan ruang secara konkret dan verifikasi backup sebelum menyiapkan pemasangan baru. [Diagnosis dan batas](docs/workstreams/invited-workspaces-2026-12-05.md).
+
+## Source undangan — siap lokal sejak 5 Desember 2026
 
 Owner mengotorisasi undangan pengguna keluarga dengan workspace/login/MFA terpisah. Source feature dan migrasi023 tersedia; status tes/paket ada pada [workstream undangan](docs/workstreams/invited-workspaces-2026-12-05.md). Belum dipasang produksi dalam pekerjaan ini. Pemeriksaan SSH baca-saja menemukan current rilis `20261204-facebook-start-fix-78cf6ee53ba7`, lebih baru dari catatan November di bawah; web/Threads/Instagram aktif. Pemasangan memerlukan sudo owner langsung, bukan password lewat agen/chat. Panduan alur pengguna dan akses Meta: [Undangan](docs/INVITATIONS.md).
 

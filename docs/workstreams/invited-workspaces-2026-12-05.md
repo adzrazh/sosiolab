@@ -41,6 +41,16 @@ Feature dipush sebagai commit `7248087`; kedua job GitHub Actions (check dan inv
 
 `sudo -n true` mengonfirmasi password diperlukan. Sesuai AGENTS, owner memasukkannya langsung di terminal. Setelah source/paket terakhir terverifikasi, jalankan `python scripts/install-invitations-owner.py` dari checkout ini; mode `--check` hanya memeriksa paket dan tidak melakukan SSH/sudo. Produksi belum dinyatakan mendukung undangan sampai owner menjalankan helper dan hasil root/public/UI/worker/backup/offsite diverifikasi.
 
+## Verifikasi setelah owner menjalankan helper — 6 Desember 2026
+
+Laporan root paket `089800af…` menyatakan `completed:false`, tahap `pre_migration_backup`, `do_not_retry:true`. Current tetap rilis 4 Desember dan empat layanan web/Threads/Instagram/Facebook aktif. Tidak ada folder candidate/rollback baru, migrasi/cutover tidak dijalankan, tidak ada restore DB utama. Backup service exit1 pada 07:21:47–07:21:52 WIB; backup valid terbaru masih generasi `20261201T223458Z`, schema022/55 tabel, MFA valid pada saat backup itu.
+
+Diagnosis baca-saja: 399 file proof rilis current cocok, seluruh trust ownership/mode lolos dan shell syntax/line ending normal. Filesystem `/dev/sda1` 100% terpakai, sisa 11.280 KiB, inode baru 5% terpakai. Kekurangan ruang adalah hambatan nyata untuk backup; alasan privat service lebih rinci memerlukan pemeriksaan root yang aman. Jangan ulang installer lama. Inventaris pemakaian ruang sendiri dan langkah pemulihan harus konkret sebelum meminta owner menjalankan helper baru.
+
+Inventaris user-level hanya lengkap untuk release/source/staging dan backup terenkripsi, sekitar2,6GB/20MB/7,6GB; direktori media, DB, plaintext backup dan restore terlindungi tidak dapat dihitung dari user SSH. Tidak menyimpulkan folder mana yang dapat dihapus dari jumlah parsial ini. Audit root terpisah `scripts/inspect-invitations-owner.py` disiapkan: hanya ukuran, metadata generation dan kategori error yang di-whitelist; tidak membaca isi dump/media/credential, tidak mengulang backup/installer, tidak menghapus atau restart. Hasil aman disimpan pada `/var/lib/sosiolab/operations/invitations-disk-audit.json`, root/moni0640. Menunggu owner memasukkan sudo langsung untuk audit ini, lalu agen membaca hasil dan menyusun tindakan pemulihan yang reviewable.
+
+Audit `--check` lulus tanpa SSH; tiga tes Python parsing nama generation, delimiter du dan allowlist perintah tanpa destruksi lulus. Dokumentasi dan staged whitespace diperiksa. CI menyertakan tes audit. Tidak menyiapkan atau menjalankan ulang paket pemasangan baru pada filesystem yang masih penuh.
+
 ## Pemeriksaan akses Meta terpisah
 
 Rujukan resmi Meta diperiksa: Threads Tester harus menerima undangan melalui Website permissions; akun pengujian Instagram ditambahkan lewat App Roles/API Setup; Facebook memiliki Tester/Authorized App Tester. Role tester untuk pengujian, sementara non-role memerlukan review/akses izin yang sesuai. Tidak mengubah mode/role/izin app Meta. Rujukan dan batas ada pada [panduan undangan](../INVITATIONS.md).

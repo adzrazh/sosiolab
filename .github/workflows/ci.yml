@@ -50,3 +50,4 @@ jobs:
       - run: npm ci
       - run: node --import tsx --test --test-concurrency=1 tests/invitations.test.ts tests/http.test.ts tests/production-config.test.ts tests/operations-schema.test.ts tests/invitation-guard.test.ts
       - run: python3 tests/invitations-release.test.py
+      - run: python3 tests/invitation-disk-audit.test.py
