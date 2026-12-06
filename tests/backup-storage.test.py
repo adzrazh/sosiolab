@@ -27,7 +27,7 @@ class BackupStorage(unittest.TestCase):
         (self.backups/(self.base+'.manifest.json')).write_text(json.dumps(self.manifest))
         (self.backups/(self.base+'.media')).mkdir()
         for kind in ['data','vault']:(self.private/f'sosiolab-{kind}-20261206.tar.age').write_bytes((kind.encode()+b'-')*600000)
-        for name in ['chown','fchown','fchmod']:
+        for name in ['chown','fchown']+(['fchmod'] if os.name=='nt' else []):
             p=patch.object(m.os,name,create=True);p.start();self.addCleanup(p.stop)
 
     def test_publication_streams_and_moves_archives_without_retaining_copies(self):
