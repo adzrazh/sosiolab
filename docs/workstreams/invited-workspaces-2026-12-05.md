@@ -51,6 +51,8 @@ Inventaris user-level hanya lengkap untuk release/source/staging dan backup tere
 
 Audit `--check` lulus tanpa SSH; tiga tes Python parsing nama generation, delimiter du dan allowlist perintah tanpa destruksi lulus. Dokumentasi dan staged whitespace diperiksa. CI menyertakan tes audit. Tidak menyiapkan atau menjalankan ulang paket pemasangan baru pada filesystem yang masih penuh.
 
+Audit root berikutnya sudah dibaca, termasuk cache operations17,12GB dan tiga media snapshot parsial6,5GB. Pemulihan ruang dan perbaikan proses backup ditangani terpisah pada [workstream storage](backup-storage-recovery-2026-12-06.md). Tidak ada penghapusan, backup baru, migrasi atau restart yang dijalankan agen; paket pemulihan khusus owner sudah disiapkan. Undangan tetap belum aktif produksi.
+
 ## Pemeriksaan akses Meta terpisah
 
 Rujukan resmi Meta diperiksa: Threads Tester harus menerima undangan melalui Website permissions; akun pengujian Instagram ditambahkan lewat App Roles/API Setup; Facebook memiliki Tester/Authorized App Tester. Role tester untuk pengujian, sementara non-role memerlukan review/akses izin yang sesuai. Tidak mengubah mode/role/izin app Meta. Rujukan dan batas ada pada [panduan undangan](../INVITATIONS.md).

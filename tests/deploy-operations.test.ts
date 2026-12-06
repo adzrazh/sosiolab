@@ -18,5 +18,7 @@ test('backup private workspace avoids protected home directories',async()=>{
  assert.match(shell,/mktemp -d \/var\/lib\/sosiolab\/operations\/backup-private\/run\./);
  assert.doesNotMatch(shell,/mktemp -d \/root/);
  assert.match(shell,/install -d -m 0700 -o root -g root \/var\/lib\/sosiolab\/operations\/backup-private/);
- assert.match(shell,/out\.mkdir\(mode=0o750\);out\.chmod\(0o750\)/);
+ const publisher=await readFile(new URL('../deploy/backup-storage.py',import.meta.url),'utf8');
+ assert.match(shell,/python3 \/opt\/sosiolab\/current\/deploy\/backup-storage\.py publish/);
+ assert.match(publisher,/out\.mkdir\(mode=0o750\);out\.chmod\(0o750\)/);
 });

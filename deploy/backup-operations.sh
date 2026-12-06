@@ -34,6 +34,8 @@ trap failed ERR
 install -d -m 0700 -o root -g root /var/lib/sosiolab/operations/backup-private
 private="$(mktemp -d /var/lib/sosiolab/operations/backup-private/run.XXXXXXXX)"
 cd /opt/sosiolab/current
+step=workspace
+python3 /opt/sosiolab/current/deploy/backup-storage.py capacity > /dev/null 2>> "$private/private-errors.txt"
 step=snapshot_restore
 /usr/sbin/runuser -u sosiolab -- /opt/sosiolab/runtime/bin/node --env-file=/etc/sosiolab/sosiolab.env --import tsx scripts/operations-backup.ts > "$private/summary.json" 2> "$private/private-errors.txt"
 step=summary
@@ -44,6 +46,7 @@ assert re.fullmatch(r'sosiolab-[\dT-]+\.manifest\.json',r['manifest'])
 print(r['manifest'].removesuffix('.manifest.json'))
 PY
 )"
+python3 /opt/sosiolab/current/deploy/backup-storage.py clear-scratch "$private" > /dev/null 2>> "$private/private-errors.txt"
 age=/opt/sosiolab/backup-tools/age/age
 day="$(date -u +%Y%m%d)"
 step=encrypt_data
@@ -68,27 +71,7 @@ fi
 step=encrypt_vault
 tar -cf - -C /etc/sosiolab -- "${vault_files[@]}" | "$age" -R /etc/sosiolab/backup-recipients/vault.txt -o "$private/sosiolab-vault-$day.tar.age" 2>> "$private/private-errors.txt"
 step=publish_report
-python3 - "$private" "$generation" "$base" "$instagram_secret" "$facebook_secret" <<'PY'
-import grp,hashlib,json,os,pathlib,re,shutil,sys
-p=pathlib.Path(sys.argv[1]);generation,base,instagram_secret,facebook_secret=sys.argv[2:];assert re.fullmatch(r'\d{8}T\d{6}Z',generation)
-root=pathlib.Path('/var/lib/sosiolab/operations-backups');assert root.is_dir() and not root.is_symlink() and root.stat().st_uid==0
-out=root/generation;out.mkdir(mode=0o750);out.chmod(0o750);gid=grp.getgrnam('moni').gr_gid;os.chown(out,0,gid)
-r=json.loads((p/'summary.json').read_text());r['generation']=generation;r['encrypted_files']={}
-r['instagram_secret_included']=instagram_secret=='true'
-r['facebook_secret_included']=facebook_secret=='true'
-for src in p.glob('*.tar.age'):
- assert src.is_file() and not src.is_symlink();dest=out/src.name
- data=src.read_bytes();r['encrypted_files'][src.name]=hashlib.sha256(data).hexdigest();dest.write_bytes(data);dest.chmod(0o640);os.chown(dest,0,gid)
-assert len(r['encrypted_files'])==2
-(out/'backup-report.json').write_text(json.dumps(r,indent=2));(out/'backup-report.json').chmod(0o640);os.chown(out/'backup-report.json',0,gid)
-latest=root/'latest.json.tmp';latest.write_text(json.dumps(r,indent=2));latest.chmod(0o640);os.chown(latest,0,gid);latest.replace(root/'latest.json')
-# Remove only this completed plaintext generation inside the dedicated backup root.
-broot=pathlib.Path('/var/lib/sosiolab/backups');assert broot.is_dir() and not broot.is_symlink()
-for suffix in ['.dump','.manifest.json','.media']:
- f=broot/(base+suffix);assert f.parent.resolve()==broot.resolve() and not f.is_symlink()
- if f.is_dir():shutil.rmtree(f)
- else:f.unlink()
-PY
+python3 /opt/sosiolab/current/deploy/backup-storage.py publish "$private" "$generation" "$base" "$instagram_secret" "$facebook_secret"
 # Root reads the report, then passes only non-secret metadata to the DB helper via stdin.
 step=receipt
 python3 - "/var/lib/sosiolab/operations-backups/$generation/backup-report.json" <<'PY' | /opt/sosiolab/runtime/bin/node --env-file=/etc/sosiolab/sosiolab.env --import tsx scripts/operations-receipt.ts backup

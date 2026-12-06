@@ -48,6 +48,8 @@ jobs:
           docker exec ${{ job.services.postgres.id }} psql -U postgres -d sosiolab_test -v ON_ERROR_STOP=1 -c "CREATE ROLE sosiolab_app LOGIN PASSWORD 'ci-fixture-app' NOSUPERUSER NOCREATEDB NOCREATEROLE"
           docker exec ${{ job.services.postgres.id }} psql -U postgres -d sosiolab_test -v ON_ERROR_STOP=1 -c "ALTER DATABASE sosiolab_test OWNER TO sosiolab_app"
       - run: npm ci
-      - run: node --import tsx --test --test-concurrency=1 tests/invitations.test.ts tests/http.test.ts tests/production-config.test.ts tests/operations-schema.test.ts tests/invitation-guard.test.ts
+      - run: node --import tsx --test --test-concurrency=1 tests/invitations.test.ts tests/http.test.ts tests/production-config.test.ts tests/operations-schema.test.ts tests/invitation-guard.test.ts tests/deploy-operations.test.ts
       - run: python3 tests/invitations-release.test.py
       - run: python3 tests/invitation-disk-audit.test.py
+      - run: python3 tests/backup-storage.test.py
+      - run: python3 tests/backup-storage-recovery.test.py
