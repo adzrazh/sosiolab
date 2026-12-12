@@ -12,7 +12,7 @@ Jalankan `npm ci`. Jangan mengganti lockfile untuk sekadar menginstal dependensi
 
 ```powershell
 npm ci
-.\scripts\local-setup.ps1 -PgBin 'C:\Program Files\PostgreSQLin'
+.\scripts\local-setup.ps1 -PgBin 'C:\Program Files\PostgreSQL\16\bin'
 npm run db:migrate
 npm run owner:setup
 npm run db:seed

@@ -1,5 +1,9 @@
 # Status source dan kelanjutan
 
+## Persiapan instal ulang Windows — 12 Desember 2026
+
+Owner meminta pemulihan lingkungan Codex/skill dan kredensial di luar C serta sinkronisasi GitHub. Panduan: [pemulihan Windows](docs/WINDOWS_RECOVERY.md); bukti/status: [workstream](docs/workstreams/windows-reinstall-readiness-2026-12-12.md). Paket privat disiapkan di `D:\Codex-Recovery\sosiolab-2026-12-12`. Pertahankan `D:\sosiolab`, terutama `.env` dan `.local`; GitHub tidak membawa data tersebut. Jangan menganggap persiapan PC ini sebagai pemeriksaan/deployment produksi baru.
+
 ## Undangan — pemasangan tertahan disk VPS penuh, 6 Desember 2026
 
 Owner sudah menjalankan helper paket `089800af…`, tetapi laporan root menunjukkan gagal `pre_migration_backup` sebelum migrasi/cutover. Current tetap rilis 4 Desember; empat layanan aktif. Disk `/dev/sda1` 100%, tersisa sekitar11MB; backup terenkripsi valid terakhir masih1Desember (schema022/55). Source/hash current399file lulus, tidak ada candidate/rollback undangan dibuat. Jangan ulang installer lama. Audit ruang yang hanya bisa dibaca root disiapkan lewat `python scripts/inspect-invitations-owner.py`; tidak menghapus, restart, backup atau migrasi. Setelah laporan tersedia, tentukan pemulihan ruang secara konkret dan verifikasi backup sebelum menyiapkan pemasangan baru. [Diagnosis dan batas](docs/workstreams/invited-workspaces-2026-12-05.md).

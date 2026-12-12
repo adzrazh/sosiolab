@@ -25,6 +25,8 @@ __pycache__/
 *.p12
 *.pfx
 *.age
+*.aes
+RECOVERY-KEY*.txt
 *.sqlite*
 .DS_Store
 Thumbs.db
